@@ -2,3 +2,11 @@ node_modules/
 *.tgz
 .DS_Store
 Thumbs.db
+build/
+dist/
+*.spec
+__pycache__/
+*.pyc
+desktop/codex_clean.ico
+desktop/codex_clean.icns
+desktop/codex_clean.png

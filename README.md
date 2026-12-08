@@ -21,7 +21,16 @@ Many developers try a third-party API relay ("中转站") or config switcher and
 
 ---
 
-## Quick Start / 10 秒快速使用
+## Download Desktop App (No Coding Required) / 下载独立桌面端（免安装、点一下就还原）
+
+- **Windows (`.exe` 单文件版，免装 Node/Python)**: [Download `CodexClean-Windows-x64.exe`](https://github.com/yunrongy424-oss/codex-clean/releases/latest/download/CodexClean-Windows-x64.exe)
+- **macOS Apple Silicon (`.app` 桌面版)**: [Download `CodexClean-macOS-AppleSilicon-arm64.zip`](https://github.com/yunrongy424-oss/codex-clean/releases/latest/download/CodexClean-macOS-AppleSilicon-arm64.zip)
+- **Online Download & Local Config Cleaner Page**: [https://yunrongy424-oss.github.io/codex-clean/](https://yunrongy424-oss.github.io/codex-clean/)
+- **All Releases & Checksums**: [GitHub Releases](https://github.com/yunrongy424-oss/codex-clean/releases)
+
+---
+
+## Quick Start (CLI) / 开发者命令行快速使用
 
 ### 1. Read-Only Diagnostic Scan (Safe Default — Touches Nothing)
 ```bash

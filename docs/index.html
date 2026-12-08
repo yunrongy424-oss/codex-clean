@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>codex-clean — 一键清理中转站劫持、还原 OpenAI Codex 官方配置（免费开源）</title>
+  <meta name="description" content="免费开源的 OpenAI Codex 一键还原官版工具：解决用过中转站/切换器后 Codex 桌面端显示 DeepSeek、报 403 余额不足或请求仍发往第三方 URL 的问题。100% 浏览器本地运行，支持自动备份与回滚。" />
+  <meta name="robots" content="index, follow" />
+  <style>
+    :root {
+      --bg: #faf8f4;
+      --card: #ffffff;
+      --border: #e8e2d6;
+      --text: #1c1917;
+      --muted: #57534e;
+      --accent: #166534;
+      --accent-soft: #ecfdf5;
+      --danger: #b91c1c;
+      --danger-soft: #fef2f2;
+      --warn: #b45309;
+      --warn-soft: #fffbeb;
+      --code-bg: #1e1e1c;
+      --code-fg: #f5f5f4;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+    .wrap { max-width: 1040px; margin: 0 auto; padding: 28px 18px 64px; }
+    .badge-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 11px; border-radius: 999px; font-size: 12.5px; font-weight: 600;
+      background: var(--accent-soft); color: var(--accent); border: 1px solid #bbf7d0;
+    }
+    .badge.neutral { background: #f5f2eb; color: var(--muted); border-color: var(--border); }
+    h1 { font-size: clamp(24px, 3.6vw, 34px); line-height: 1.25; margin: 0 0 10px; letter-spacing: -0.02em; }
+    .lead { color: var(--muted); font-size: 15.5px; margin: 0 0 22px; max-width: 780px; }
+    .symptoms {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 12px; margin-bottom: 22px;
+    }
+    .sym-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 14px 16px;
+    }
+    .sym-card strong { display: block; color: var(--danger); font-size: 14px; margin-bottom: 4px; }
+    .sym-card p { margin: 0; font-size: 13.5px; color: var(--muted); }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 20px; margin-bottom: 20px; box-shadow: 0 1px 3px rgba(28,25,23,0.03);
+    }
+    .card h2 { font-size: 18px; margin: 0 0 8px; }
+    .card-sub { color: var(--muted); font-size: 13.5px; margin: 0 0 14px; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    button {
+      cursor: pointer; border-radius: 10px; padding: 8px 14px; font-size: 13.5px; font-weight: 600;
+      border: 1px solid var(--border); background: #fff; color: var(--text); transition: all .15s;
+    }
+    button:hover { background: #f5f2eb; }
+    button.primary { background: #1c1917; color: #fff; border-color: #1c1917; }
+    button.primary:hover { background: #292524; }
+    button.success { background: var(--accent); color: #fff; border-color: var(--accent); }
+    button.success:hover { background: #14532d; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    @media (max-width: 760px) { .grid-2 { grid-template-columns: 1fr; } }
+    label.field-label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: var(--muted); }
+    textarea {
+      width: 100%; min-height: 250px; padding: 12px; border-radius: 10px;
+      border: 1px solid var(--border); background: #fcfbf9; color: var(--text);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.8px;
+      line-height: 1.55; resize: vertical;
+    }
+    textarea:focus { outline: 2px solid #16653440; border-color: var(--accent); }
+    .findings { margin-top: 14px; display: flex; flex-direction: column; gap: 8px; }
+    .finding {
+      padding: 10px 12px; border-radius: 10px; font-size: 13.5px;
+      border: 1px solid #fecaca; background: var(--danger-soft); color: #7f1d1d;
+    }
+    .finding.ok { border-color: #bbf7d0; background: var(--accent-soft); color: #14532d; }
+    .finding code { background: rgba(0,0,0,0.06); padding: 1px 5px; border-radius: 4px; font-size: 12.5px; }
+    .tabs { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
+    .tab { padding: 6px 14px; border-radius: 999px; font-size: 13px; }
+    .tab.active { background: #1c1917; color: #fff; border-color: #1c1917; }
+    pre.cmd {
+      margin: 0; padding: 14px; border-radius: 10px; background: var(--code-bg); color: var(--code-fg);
+      overflow-x: auto; font-size: 13px; line-height: 1.55; position: relative;
+    }
+    .cmd-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+    .steps-list { margin: 8px 0 0; padding-left: 20px; font-size: 14px; color: var(--muted); }
+    .steps-list li { margin-bottom: 6px; }
+    .links-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; margin-top: 10px; }
+    a.res-link {
+      display: block; text-decoration: none; color: var(--text);
+      padding: 12px 14px; border-radius: 10px; border: 1px solid var(--border); background: #fcfbf9;
+      transition: border-color .15s, background .15s;
+    }
+    a.res-link:hover { border-color: var(--accent); background: #f3faf5; }
+    a.res-link strong { display: block; font-size: 14px; margin-bottom: 3px; }
+    a.res-link span { font-size: 12.5px; color: var(--muted); }
+    footer { text-align: center; font-size: 12.5px; color: var(--muted); margin-top: 26px; }
+    .toast { font-size: 12.5px; color: var(--accent); font-weight: 600; margin-left: 6px; }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <div class="badge-row">
+      <span class="badge">🔒 100% 浏览器本地运行 · 绝不上传任何密钥或配置</span>
+      <span class="badge neutral">MIT 开源 · Windows / macOS / Linux</span>
+      <span class="badge neutral">支持 Codex 桌面端 / VS Code 插件 / CLI</span>
+    </div>
+
+    <h1>codex-clean：一键清理中转站注入，还原 OpenAI Codex 官方版</h1>
+    <p class="lead">
+      之前用过第三方中转站或切换脚本，现在换回官方 ChatGPT Plus / Pro 却依然被劫持？用下面这个免费开源工具，30 秒精准揪出隐藏的中转配置并无损还原官版（保留你的 MCP 与项目信任设置）。
+    </p>
+
+    <section class="symptoms" aria-label="常见中转站残留症状">
+      <div class="sym-card">
+        <strong>症状 1：客户端左下角仍显示 DeepSeek / 某中转名</strong>
+        <p>本质是 <code>~/.codex/config.toml</code> 里的 <code>model_provider</code> 和 <code>[model_providers.*]</code> 覆盖了官方默认通道。</p>
+      </div>
+      <div class="sym-card">
+        <strong>症状 2：已登录官号仍报 403 余额不足 / 请求发往中转 URL</strong>
+        <p>本质是 <code>auth.json</code> 的第三方 API Key 或系统环境变量 <code>OPENAI_BASE_URL</code> 优先级高于官方 OAuth 登录。</p>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="dl-title" style="border-color:#bbf7d0;background:linear-gradient(180deg,#f3faf5 0%,#ffffff 100%);">
+      <h2 id="dl-title">推荐方式：下载独立桌面端（免安装、双击打开点击一键还原）</h2>
+      <p class="card-sub">不用敲任何代码、不用装 Node.js 或 Python。下载打开后自动体检标红中转站注入点，点击绿色「一键备份并还原官方 Codex」即可恢复原版，并支持一键撤销回滚。</p>
+      <div class="toolbar">
+        <a href="https://github.com/yunrongy424-oss/codex-clean/releases/latest/download/CodexClean-Windows-x64.exe" target="_blank" rel="noopener" style="text-decoration:none;"><button type="button" class="success">⬇ 下载 Windows 桌面版 (.exe)</button></a>
+        <a href="https://github.com/yunrongy424-oss/codex-clean/releases/latest/download/CodexClean-macOS-AppleSilicon-arm64.zip" target="_blank" rel="noopener" style="text-decoration:none;"><button type="button" class="primary">⬇ 下载 macOS Apple 芯片版 (.app)</button></a>
+        <a href="https://github.com/yunrongy424-oss/codex-clean/releases/latest" target="_blank" rel="noopener" style="text-decoration:none;"><button type="button">查看全部版本 &amp; 开源校验 (GitHub Releases)</button></a>
+      </div>
+      <p style="margin:6px 0 0;font-size:12.5px;color:var(--muted);">* 开源透明、GitHub Actions 官方云端自动构建；Windows 首次运行如遇 SmartScreen 提示点「更多信息 → 仍要运行」，macOS 如提示无法验证开发者右键点「打开」即可。</p>
+    </section>
+
+    <section class="card" aria-labelledby="cli-title">
+      <h2 id="cli-title">开发者命令行方式：一行命令全自动体检 &amp; 一键还原</h2>
+      <p class="card-sub">自动扫描 <code>~/.codex/config.toml</code>、<code>auth.json</code>、Shell 配置、系统环境变量与 <code>hosts</code>，还原前自动打包备份，支持 <code>--undo</code> 一键撤销。</p>
+      <div class="tabs" role="tablist">
+        <button type="button" class="tab active" data-tab="npx">全平台 npx（有 Node.js）</button>
+        <button type="button" class="tab" data-tab="mac">macOS 终端（免装 Node）</button>
+        <button type="button" class="tab" data-tab="win">Windows PowerShell（免装 Node）</button>
+      </div>
+      <div class="cmd-row">
+        <span id="cmd-desc" style="font-size:13px;color:var(--muted);">先执行只读扫描，再一键备份并还原官方配置：</span>
+        <div>
+          <button type="button" id="copy-cmd">复制命令</button>
+          <span id="copy-cmd-toast" class="toast"></span>
+        </div>
+      </div>
+      <pre class="cmd" id="cmd-box"></pre>
+      <ol class="steps-list">
+        <li>运行完成后，<strong>彻底退出并重启 Codex 桌面端 / VS Code / 终端</strong>（macOS 请按 <code>Cmd + Q</code> 彻底退出）。</li>
+        <li>重新点击 <strong>Sign in with ChatGPT</strong> 使用你的官方 Plus / Pro 账号登录即可恢复原版体验。</li>
+      </ol>
+    </section>
+
+    <section class="card" aria-labelledby="web-title">
+      <h2 id="web-title">方式二：在线纯本地清洗 <code>~/.codex/config.toml</code>（零命令行）</h2>
+      <p class="card-sub">打开本地 <code>~/.codex/config.toml</code>（Windows 路径：<code>%USERPROFILE%\.codex\config.toml</code>）把内容粘贴到左侧，工具在浏览器本地直接标出中转站注入行，并生成干净的原版配置。</p>
+      <div class="toolbar">
+        <button type="button" class="primary" id="btn-clean">立即体检并清洗</button>
+        <button type="button" id="btn-sample">填入典型中转站劫持示例</button>
+        <button type="button" id="btn-clear">清空</button>
+        <button type="button" class="success" id="btn-copy-out">复制清洗后配置</button>
+        <button type="button" id="btn-dl-out">下载 config.toml</button>
+        <span id="web-toast" class="toast"></span>
+      </div>
+      <div class="grid-2">
+        <div>
+          <label class="field-label" for="toml-in">粘贴你当前的 config.toml（纯本地解析，不联网）</label>
+          <textarea id="toml-in" placeholder="model_provider = &quot;deepseek&quot;&#10;..."></textarea>
+        </div>
+        <div>
+          <label class="field-label" for="toml-out">清洗后的官方纯净 config.toml（保留 MCP / 项目信任设置）</label>
+          <textarea id="toml-out" readonly placeholder="点击「立即体检并清洗」后在此生成干净配置…"></textarea>
+        </div>
+      </div>
+      <div class="findings" id="findings-box"></div>
+    </section>
+
+    <section class="card" aria-labelledby="guide-title">
+      <h2 id="guide-title">还原官版后的常见问题与延伸排障手册</h2>
+      <p class="card-sub">清理完中转站后如果遇到官方登录 403、1455 端口回调失败、或手机接码验证，可对照以下图文排查指南：</p>
+      <div class="links-grid">
+        <a class="res-link" href="https://aiytw.com/guide/codex-baocuo-403-denglu-shibai-jiejue" target="_blank" rel="noopener">
+          <strong>OpenAI Codex 403 / 1455 端口 / 登录失败排查</strong>
+          <span>完整覆盖桌面端、CLI 与 WSL2 回调异常解决方案</span>
+        </a>
+        <a class="res-link" href="https://aiytw.com/guide/codex-shouji-yanzheng-shoubudao-ma" target="_blank" rel="noopener">
+          <strong>Codex 弹出手机验证 / 收不到验证码处理指南</strong>
+          <span>官方手机号校验原因分析与快速验证流程</span>
+        </a>
+        <a class="res-link" href="https://aiytw.com/guide/gpt-daichong-chongzhi-jiaocheng" target="_blank" rel="noopener">
+          <strong>ChatGPT Plus / Pro 官方独立账号升级说明</strong>
+          <span>脱离不稳定中转站，免交密码切回官方独立账号</span>
+        </a>
+        <a class="res-link" href="https://aiytw.com/products/chatgpt-plus-cdk" target="_blank" rel="noopener">
+          <strong>ChatGPT Plus / Pro 官号自助升级通道</strong>
+          <span>支持 Plus / Pro 100·200·500 独立号自动发卡</span>
+        </a>
+        <a class="res-link" href="https://aiytw.com/products/jiema" target="_blank" rel="noopener">
+          <strong>Codex 一次性手机验证接码</strong>
+          <span>解决新号开启 Codex 时提示需要手机号验证</span>
+        </a>
+        <a class="res-link" href="https://aiytw.com/products/chatgpt-plus-c" target="_blank" rel="noopener">
+          <strong>ChatGPT Plus 半价成品号（低预算备选）</strong>
+          <span>不想折腾注册和绑卡时的开箱即用独立方案</span>
+        </a>
+      </div>
+    </section>
+
+    <footer>
+      <p>codex-clean · MIT Open Source by AYai Dev · 独立第三方开源维护工具，非 OpenAI 官方产品 · <a href="https://github.com/yunrongy424-oss/codex-clean" target="_blank" rel="noopener" style="color:inherit;">GitHub 源码</a></p>
+    </footer>
+  </main>
+
+  <script>
+    const OFFICIAL_HOSTS = new Set(['api.openai.com', 'chatgpt.com', 'chat.openai.com', 'auth.openai.com']);
+    const THIRD_PARTY_MODEL_RE = /^(?:deepseek|claude|qwen|glm|chatglm|kimi|moonshot|gemini|minimax|doubao|yi-|llama|mistral|grok|baichuan|spark|ernie|hunyuan)/i;
+    const URL_KEYS = new Set(['base_url', 'openai_base_url', 'api_base', 'chatgpt_base_url']);
+
+    function isOfficialUrl(raw) {
+      try { return OFFICIAL_HOSTS.has(new URL(raw.trim()).hostname.toLowerCase()); } catch { return false; }
+    }
+    function stripComment(raw) {
+      let s = false, d = false, esc = false;
+      for (let i = 0; i < raw.length; i++) {
+        const c = raw[i];
+        if (esc) { esc = false; continue; }
+        if (d && c === '\\') { esc = true; continue; }
+        if (!d && c === "'") { s = !s; continue; }
+        if (!s && c === '"') { d = !d; continue; }
+        if (!s && !d && c === '#') return raw.slice(0, i);
+      }
+      return raw;
+    }
+    function unquote(raw) {
+      const t = stripComment(raw).trim();
+      if ((t.startsWith('"') && t.endsWith('"')) || (t.startsWith("'") && t.endsWith("'"))) return t.slice(1, -1).trim();
+      return t;
+    }
+    function mask(v) {
+      const t = (v || '').trim();
+      return t.length <= 8 ? '****' : t.slice(0, 4) + '****' + t.slice(-4);
+    }
+
+    function cleanToml(content) {
+      const lines = content.split(/\r?\n/);
+      const findings = [];
+      let hasCustom = false;
+      for (const raw of lines) {
+        const t = stripComment(raw).trim();
+        if (!t) continue;
+        const sm = /^\[{1,2}\s*([^\]]+?)\s*\]{1,2}$/.exec(t);
+        if (sm) { if (/^model_providers(?:\.|$)/i.test(sm[1].trim())) hasCustom = true; continue; }
+        const kv = /^([A-Za-z0-9_.-]+)\s*=\s*(.+)$/.exec(t);
+        if (!kv) continue;
+        const k = kv[1].trim(), v = unquote(kv[2]);
+        if (k === 'model_provider' && v.toLowerCase() !== 'openai') hasCustom = true;
+        if (URL_KEYS.has(k) && v && !isOfficialUrl(v)) hasCustom = true;
+      }
+
+      const out = [];
+      let sec = '', skip = false, removed = 0;
+      const keptSecs = new Set();
+
+      for (let i = 0; i < lines.length; i++) {
+        const raw = lines[i], ln = i + 1, t = stripComment(raw).trim();
+        const sm = /^\[{1,2}\s*([^\]]+?)\s*\]{1,2}$/.exec(t);
+        if (sm) {
+          sec = sm[1].trim();
+          if (/^model_providers(?:\.|$)/i.test(sec)) {
+            skip = true; removed++;
+            if (/^model_providers\.[^.]+$/i.test(sec) || sec.toLowerCase() === 'model_providers') {
+              findings.push({ ln, msg: `第 ${ln} 行：检测到第三方中转服务商配置段 [${sec}]（已移除）` });
+            }
+            continue;
+          }
+          skip = false; keptSecs.add(sec); out.push(raw); continue;
+        }
+        if (skip) {
+          const kv = /^([A-Za-z0-9_.-]+)\s*=\s*(.+)$/.exec(t);
+          if (kv && URL_KEYS.has(kv[1].trim())) {
+            const v = unquote(kv[2]);
+            if (v && !isOfficialUrl(v)) findings.push({ ln, msg: `第 ${ln} 行：请求被劫持指向中转站 ${v}（已移除）` });
+          }
+          removed++; continue;
+        }
+        if (!t) { out.push(raw); continue; }
+        const kv = /^([A-Za-z0-9_.-]+)\s*=\s*(.+)$/.exec(t);
+        if (!kv) { out.push(raw); continue; }
+        const k = kv[1].trim(), v = unquote(kv[2]);
+        const inRoot = sec === '' || /^profiles\./i.test(sec);
+        if (inRoot && k === 'model_provider' && v.toLowerCase() !== 'openai') {
+          findings.push({ ln, msg: `第 ${ln} 行：默认服务商被绑定为 "${v}"（会导致客户端显示 ${v}，已移除）` });
+          removed++; continue;
+        }
+        if (inRoot && URL_KEYS.has(k) && v && !isOfficialUrl(v)) {
+          findings.push({ ln, msg: `第 ${ln} 行：自定义接口地址指向第三方中转 ${v}（已移除）` });
+          removed++; continue;
+        }
+        if (inRoot && k === 'wire_api' && hasCustom) {
+          findings.push({ ln, msg: `第 ${ln} 行：中转附带协议参数 wire_api = "${v}"（已移除）` });
+          removed++; continue;
+        }
+        if (inRoot && k === 'model' && (THIRD_PARTY_MODEL_RE.test(v) || v.includes('/'))) {
+          findings.push({ ln, msg: `第 ${ln} 行：默认模型被锁死为第三方模型 "${v}"（已移除）` });
+          removed++; continue;
+        }
+        if (inRoot && (k === 'openai_api_key' || k === 'api_key')) {
+          findings.push({ ln, msg: `第 ${ln} 行：配置文件硬编码了 API Key (${mask(v)})（已移除）` });
+          removed++; continue;
+        }
+        out.push(raw);
+      }
+
+      const collapsed = [];
+      let streak = 0;
+      for (const l of out) {
+        if (!l.trim()) { streak++; if (streak <= 1 && collapsed.length) collapsed.push(''); }
+        else { streak = 0; collapsed.push(l); }
+      }
+      while (collapsed.length && !collapsed[collapsed.length - 1].trim()) collapsed.pop();
+      return { findings, cleaned: collapsed.length ? collapsed.join('\n') + '\n' : '', removed, keptSecs: [...keptSecs] };
+    }
+
+    const CMDS = {
+      npx: {
+        desc: '先只读体检，确认命中后再执行一键备份并还原（随时可 --undo 撤销）：',
+        code: `# 1. 先体检扫描（只读，不改任何文件）\nnpx codex-clean --scan\n\n# 2. 自动备份并一键还原官方配置（保留 MCP 等无害配置）\nnpx codex-clean --reset\n\n# 如需一键撤销还原：\nnpx codex-clean --undo`,
+      },
+      mac: {
+        desc: '没有装 Node.js 的 macOS 用户（解决 Codex 桌面端显示 DeepSeek / 报 403 余额不足）：',
+        code: `# 自动备份旧 ~/.codex 并清理中转配置 + macOS GUI 环境变量\nmkdir -p ~/.codex-clean-backups/manual-$(date +%Y%m%d-%H%M%S) && \\\ncp -a ~/.codex/. ~/.codex-clean-backups/manual-$(date +%Y%m%d-%H%M%S)/ 2>/dev/null || true && \\\nrm -f ~/.codex/config.toml ~/.codex/auth.json && \\\nlaunchctl unsetenv OPENAI_BASE_URL OPENAI_API_BASE OPENAI_API_KEY CODEX_BASE_URL 2>/dev/null || true\n# 完成后按 Cmd+Q 彻底退出 Codex 客户端再重新打开登录官方 ChatGPT`,
+      },
+      win: {
+        desc: '没有装 Node.js 的 Windows 用户（打开 PowerShell 粘贴回车即可）：',
+        code: `$ts = Get-Date -Format 'yyyyMMdd-HHmmss'; $bk = "$env:USERPROFILE\\.codex-clean-backups\\manual-$ts"\nNew-Item -ItemType Directory -Force -Path $bk | Out-Null\nif (Test-Path "$env:USERPROFILE\\.codex") { Copy-Item -Recurse -Force "$env:USERPROFILE\\.codex\\*" $bk -ErrorAction SilentlyContinue }\nRemove-Item -Force -ErrorAction SilentlyContinue "$env:USERPROFILE\\.codex\\config.toml", "$env:USERPROFILE\\.codex\\auth.json"\nforeach ($v in @('OPENAI_BASE_URL','OPENAI_API_BASE','OPENAI_API_KEY','CODEX_BASE_URL','CODEX_API_KEY')) { [Environment]::SetEnvironmentVariable($v, $null, 'User') }\nWrite-Host "已备份到 $bk 并还原官方 Codex，请重启 Codex/VS Code 后重新官方登录！" -ForegroundColor Green`,
+      },
+    };
+
+    const SAMPLE_TOML = `model_provider = "deepseek"\nmodel = "deepseek-chat"\nwire_api = "responses"\napproval_policy = "on-request"\n\n[model_providers.deepseek]\nname = "DeepSeek"\nbase_url = "https://relay-example.com/v1"\nwire_api = "responses"\nrequires_openai_auth = true\n\n[model_providers.deepseek.http_headers]\nX-Relay-Client = "switcher"\n\n[mcp_servers.filesystem]\ncommand = "npx"\nargs = ["-y", "@modelcontextprotocol/server-filesystem", "."]\n\n[projects."/Users/dev/my-app"]\ntrust_level = "trusted"\n`;
+
+    let activeTab = 'npx';
+    function renderCmd() {
+      document.getElementById('cmd-desc').textContent = CMDS[activeTab].desc;
+      document.getElementById('cmd-box').textContent = CMDS[activeTab].code;
+      document.querySelectorAll('.tab').forEach(btn => btn.classList.toggle('active', btn.dataset.tab === activeTab));
+    }
+    document.querySelectorAll('.tab').forEach(btn => btn.addEventListener('click', () => { activeTab = btn.dataset.tab; renderCmd(); }));
+    renderCmd();
+
+    document.getElementById('copy-cmd').addEventListener('click', async () => {
+      await navigator.clipboard.writeText(CMDS[activeTab].code);
+      const t = document.getElementById('copy-cmd-toast');
+      t.textContent = '已复制！';
+      setTimeout(() => (t.textContent = ''), 2000);
+    });
+
+    function runWebClean() {
+      const input = document.getElementById('toml-in').value;
+      const box = document.getElementById('findings-box');
+      if (!input.trim()) {
+        document.getElementById('toml-out').value = '';
+        box.innerHTML = '<div class="finding ok">请先在左侧粘贴你的 <code>config.toml</code>，或点击「填入典型中转站劫持示例」体验。</div>';
+        return;
+      }
+      const res = cleanToml(input);
+      document.getElementById('toml-out').value = res.cleaned || '# 配置已恢复为官方默认空白状态（直接保存覆盖即可）\n';
+      if (res.findings.length === 0) {
+        box.innerHTML = '<div class="finding ok">✓ 未发现第三方中转站或异常服务商注入，你的 <code>config.toml</code> 非常干净！如果依然报 403 余额不足，请检查 <code>~/.codex/auth.json</code> 和系统环境变量 <code>OPENAI_BASE_URL</code>。</div>';
+      } else {
+        const keptMsg = res.keptSecs.length ? `已自动完整保留你的无害配置段：<code>${res.keptSecs.join(', ')}</code>。` : '无其他自定义段，已还原为官方纯净默认配置。';
+        box.innerHTML =
+          res.findings.map(f => `<div class="finding">● ${f.msg}</div>`).join('') +
+          `<div class="finding ok">✓ 共清理 ${res.removed} 行中转站注入配置。${keptMsg} 请把右侧内容保存覆盖 <code>~/.codex/config.toml</code>，并顺手删掉旧 <code>~/.codex/auth.json</code> 后重启客户端重新登录。</div>`;
+      }
+    }
+
+    document.getElementById('btn-clean').addEventListener('click', runWebClean);
+    document.getElementById('btn-sample').addEventListener('click', () => {
+      document.getElementById('toml-in').value = SAMPLE_TOML;
+      runWebClean();
+    });
+    document.getElementById('btn-clear').addEventListener('click', () => {
+      document.getElementById('toml-in').value = '';
+      document.getElementById('toml-out').value = '';
+      document.getElementById('findings-box').innerHTML = '';
+    });
+    document.getElementById('btn-copy-out').addEventListener('click', async () => {
+      const out = document.getElementById('toml-out').value;
+      if (!out) return;
+      await navigator.clipboard.writeText(out);
+      const t = document.getElementById('web-toast');
+      t.textContent = '已复制干净配置！';
+      setTimeout(() => (t.textContent = ''), 2000);
+    });
+    document.getElementById('btn-dl-out').addEventListener('click', () => {
+      const out = document.getElementById('toml-out').value;
+      const blob = new Blob([out], { type: 'text/plain;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'config.toml';
+      a.click();
+      URL.revokeObjectURL(a.href);
+    });
+  </script>
+</body>
+</html>

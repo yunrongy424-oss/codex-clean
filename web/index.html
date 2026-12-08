@@ -131,8 +131,19 @@
       </div>
     </section>
 
+    <section class="card" aria-labelledby="dl-title" style="border-color:#bbf7d0;background:linear-gradient(180deg,#f3faf5 0%,#ffffff 100%);">
+      <h2 id="dl-title">推荐方式：下载独立桌面端（免安装、双击打开点击一键还原）</h2>
+      <p class="card-sub">不用敲任何代码、不用装 Node.js 或 Python。下载打开后自动体检标红中转站注入点，点击绿色「一键备份并还原官方 Codex」即可恢复原版，并支持一键撤销回滚。</p>
+      <div class="toolbar">
+        <a href="https://github.com/yunrongy424-oss/codex-clean/releases/latest/download/CodexClean-Windows-x64.exe" target="_blank" rel="noopener" style="text-decoration:none;"><button type="button" class="success">⬇ 下载 Windows 桌面版 (.exe)</button></a>
+        <a href="https://github.com/yunrongy424-oss/codex-clean/releases/latest/download/CodexClean-macOS-AppleSilicon-arm64.zip" target="_blank" rel="noopener" style="text-decoration:none;"><button type="button" class="primary">⬇ 下载 macOS Apple 芯片版 (.app)</button></a>
+        <a href="https://github.com/yunrongy424-oss/codex-clean/releases/latest" target="_blank" rel="noopener" style="text-decoration:none;"><button type="button">查看全部版本 &amp; 开源校验 (GitHub Releases)</button></a>
+      </div>
+      <p style="margin:6px 0 0;font-size:12.5px;color:var(--muted);">* 开源透明、GitHub Actions 官方云端自动构建；Windows 首次运行如遇 SmartScreen 提示点「更多信息 → 仍要运行」，macOS 如提示无法验证开发者右键点「打开」即可。</p>
+    </section>
+
     <section class="card" aria-labelledby="cli-title">
-      <h2 id="cli-title">方式一：一行命令全自动体检 &amp; 一键备份还原（最省心，推荐）</h2>
+      <h2 id="cli-title">开发者命令行方式：一行命令全自动体检 &amp; 一键还原</h2>
       <p class="card-sub">自动扫描 <code>~/.codex/config.toml</code>、<code>auth.json</code>、Shell 配置、系统环境变量与 <code>hosts</code>，还原前自动打包备份，支持 <code>--undo</code> 一键撤销。</p>
       <div class="tabs" role="tablist">
         <button type="button" class="tab active" data-tab="npx">全平台 npx（有 Node.js）</button>

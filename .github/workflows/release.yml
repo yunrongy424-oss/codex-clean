@@ -1,0 +1,88 @@
+name: Build & Release Desktop Apps
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: python -m pip install --upgrade pip customtkinter pillow pyinstaller
+      - name: Generate icon
+        run: python desktop/make_icon.py
+      - name: Run unit tests
+        run: python -m unittest discover -s desktop -p "test_*.py" -v
+      - name: Build Windows single-file EXE
+        run: |
+          pyinstaller --noconfirm --clean --onefile --windowed ^
+            --name "CodexClean-Windows-x64" ^
+            --icon "desktop/codex_clean.ico" ^
+            --add-data "desktop/codex_clean.ico;." ^
+            --collect-all customtkinter ^
+            desktop/codex_clean_app.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CodexClean-Windows-x64
+          path: dist/CodexClean-Windows-x64.exe
+
+  build-macos:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-14
+            arch: AppleSilicon-arm64
+          - runner: macos-15-intel
+            arch: Intel-x64
+    runs-on: ${{ matrix.runner }}
+    continue-on-error: ${{ matrix.arch == 'Intel-x64' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: python3 -m pip install --upgrade pip customtkinter pillow pyinstaller
+      - name: Generate icon
+        run: python3 desktop/make_icon.py
+      - name: Run unit tests
+        run: python3 -m unittest discover -s desktop -p "test_*.py" -v
+      - name: Build macOS App bundle
+        run: |
+          ICON_ARG=""
+          if [ -f desktop/codex_clean.icns ]; then ICON_ARG="--icon desktop/codex_clean.icns"; fi
+          pyinstaller --noconfirm --clean --windowed \
+            --name "CodexClean" \
+            $ICON_ARG \
+            --collect-all customtkinter \
+            desktop/codex_clean_app.py
+          cd dist && zip -r "CodexClean-macOS-${{ matrix.arch }}.zip" "CodexClean.app"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CodexClean-macOS-${{ matrix.arch }}
+          path: dist/CodexClean-macOS-${{ matrix.arch }}.zip
+
+  release:
+    needs: [build-windows, build-macos]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: artifacts/*
+          generate_release_notes: true
