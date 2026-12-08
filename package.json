@@ -1,0 +1,47 @@
+{
+  "name": "codex-clean",
+  "version": "1.0.0",
+  "description": "One-click diagnostic & restore tool for OpenAI Codex (Desktop App, VS Code Extension & CLI) — cleanly remove third-party relay/proxy injections and restore official ChatGPT OAuth login with automatic backup & undo.",
+  "type": "module",
+  "main": "src/core.mjs",
+  "bin": {
+    "codex-clean": "bin/codex-clean.mjs"
+  },
+  "files": [
+    "bin/",
+    "src/",
+    "scripts/",
+    "web/",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "scan": "node bin/codex-clean.mjs --scan"
+  },
+  "keywords": [
+    "codex",
+    "openai-codex",
+    "codex-cli",
+    "codex-desktop",
+    "codex-reset",
+    "codex-clean",
+    "openai",
+    "chatgpt",
+    "config-toml",
+    "troubleshooting"
+  ],
+  "author": "AYai Dev",
+  "license": "MIT",
+  "homepage": "https://github.com/yunrongy424-oss/codex-clean",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yunrongy424-oss/codex-clean.git"
+  },
+  "bugs": {
+    "url": "https://github.com/yunrongy424-oss/codex-clean/issues"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
