@@ -86,6 +86,7 @@ npx codex-clean --undo
 
 After restoring the official configuration, quit and reopen Codex Desktop App (`Cmd + Q` on macOS) or VS Code and sign in with your official ChatGPT account. If you hit any remaining login, port, or phone verification errors:
 
+- [Codex Showing DeepSeek / 403 Relay Balance Error? Full Official Restore Guide (`aiytw.com`)](https://aiytw.com/guide/codex-huanyuan-guanfang-qingli-zhongzhuan)
 - [OpenAI Codex 403 / Port 1455 / WSL2 Login Troubleshooting Guide](https://aiytw.com/guide/codex-baocuo-403-denglu-shibai-jiejue)
 - [Fixing Codex "Phone number is required" & Verification Code Issues](https://aiytw.com/guide/codex-shouji-yanzheng-shoubudao-ma)
 - [Official ChatGPT Plus / Pro Self-Service Upgrade Guide (No Password Required)](https://aiytw.com/guide/gpt-daichong-chongzhi-jiaocheng)
