@@ -24,13 +24,7 @@ jobs:
       - name: Run unit tests
         run: python -m unittest discover -s desktop -p "test_*.py" -v
       - name: Build Windows single-file EXE
-        run: |
-          pyinstaller --noconfirm --clean --onefile --windowed ^
-            --name "CodexClean-Windows-x64" ^
-            --icon "desktop/codex_clean.ico" ^
-            --add-data "desktop/codex_clean.ico;." ^
-            --collect-all customtkinter ^
-            desktop/codex_clean_app.py
+        run: pyinstaller --noconfirm --clean --onefile --windowed --name "CodexClean-Windows-x64" --icon "desktop/codex_clean.ico" --add-data "desktop/codex_clean.ico;." --collect-all customtkinter desktop/codex_clean_app.py
       - uses: actions/upload-artifact@v4
         with:
           name: CodexClean-Windows-x64
@@ -41,7 +35,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - runner: macos-14
+          - runner: macos-15
             arch: AppleSilicon-arm64
           - runner: macos-15-intel
             arch: Intel-x64
