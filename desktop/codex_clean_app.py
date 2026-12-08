@@ -91,8 +91,8 @@ class CodexCleanApp(ctk.CTk):
         base = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent))
         return base / rel_name
 
-    def _font(self, size: int, weight: str = "normal") -> ctk.CTkFont:
-        return ctk.CTkFont(family=FONT_FAMILY, size=size, weight=weight)
+    def _font(self, size: int | float, weight: str = "normal") -> ctk.CTkFont:
+        return ctk.CTkFont(family=FONT_FAMILY, size=int(round(size)), weight=weight)
 
     def _build_ui(self) -> None:
         container = ctk.CTkFrame(self, fg_color="transparent")
@@ -152,7 +152,7 @@ class CodexCleanApp(ctk.CTk):
         self.status_sub = ctk.CTkLabel(
             self.status_card,
             text="正在检查 ~/.codex/config.toml、auth.json、环境变量、Shell 与 hosts",
-            font=self._font(12.5),
+            font=self._font(13),
             text_color=MUTED,
             anchor="w",
         )
@@ -178,7 +178,7 @@ class CodexCleanApp(ctk.CTk):
         self.btn_scan = ctk.CTkButton(
             btn_row,
             text="重新扫描",
-            font=self._font(13.5, "bold"),
+            font=self._font(14, "bold"),
             fg_color=CARD,
             hover_color=BTN_SOFT_HOVER,
             text_color=TEXT,
@@ -194,7 +194,7 @@ class CodexCleanApp(ctk.CTk):
         self.btn_undo = ctk.CTkButton(
             btn_row,
             text="一键撤销回滚",
-            font=self._font(13.5, "bold"),
+            font=self._font(14, "bold"),
             fg_color=CARD,
             hover_color=BTN_SOFT_HOVER,
             text_color=TEXT,
@@ -348,7 +348,7 @@ class CodexCleanApp(ctk.CTk):
                 ctk.CTkLabel(
                     row,
                     text=f"● [{tag}] {issue['message']}",
-                    font=self._font(12.5, "bold"),
+                    font=self._font(13, "bold"),
                     text_color="#7F1D1D",
                     anchor="w",
                     wraplength=640,
@@ -359,7 +359,7 @@ class CodexCleanApp(ctk.CTk):
                     ctk.CTkLabel(
                         row,
                         text=f"位置：{loc}",
-                        font=self._font(11.5),
+                        font=self._font(12),
                         text_color=MUTED,
                         anchor="w",
                         wraplength=640,
@@ -399,7 +399,7 @@ class CodexCleanApp(ctk.CTk):
             ctk.CTkLabel(
                 top,
                 text=" ✓ 正常 " if ok else " ✗ 发现注入 ",
-                font=self._font(11.5, "bold"),
+                font=self._font(12, "bold"),
                 text_color=ACCENT if ok else DANGER,
                 fg_color=ACCENT_SOFT if ok else DANGER_SOFT,
                 corner_radius=6,
@@ -482,6 +482,13 @@ class CodexCleanApp(ctk.CTk):
 
 def main() -> None:
     app = CodexCleanApp()
+    if "--self-test" in sys.argv:
+        app.run_scan()
+        app.update_idletasks()
+        app.update()
+        app.destroy()
+        print("GUI_SELF_TEST_OK")
+        return
     app.mainloop()
 
 
