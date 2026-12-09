@@ -31,9 +31,9 @@
     "config-toml",
     "troubleshooting"
   ],
-  "author": "AYai Dev",
+  "author": "Alex Lin (AYai Dev)",
   "license": "MIT",
-  "homepage": "https://github.com/yunrongy424-oss/codex-clean",
+  "homepage": "https://yunrongy424-oss.github.io/codex-clean/",
   "repository": {
     "type": "git",
     "url": "https://github.com/yunrongy424-oss/codex-clean.git"

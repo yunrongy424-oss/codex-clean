@@ -1,0 +1,51 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "codex-clean"
+version = "1.0.0"
+description = "One-click diagnostic & restore tool for OpenAI Codex (Desktop App, VS Code Extension & CLI) — cleanly remove third-party relay injections and restore official ChatGPT OAuth login with automatic backup & undo."
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Alex Lin (AYai Dev)" }]
+requires-python = ">=3.9"
+keywords = [
+  "codex",
+  "openai-codex",
+  "codex-cli",
+  "codex-desktop",
+  "codex-clean",
+  "openai",
+  "chatgpt",
+  "config-toml",
+  "troubleshooting",
+]
+classifiers = [
+  "Development Status :: 5 - Production/Stable",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.9",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Utilities",
+]
+dependencies = []
+
+[project.urls]
+Homepage = "https://yunrongy424-oss.github.io/codex-clean/"
+Repository = "https://github.com/yunrongy424-oss/codex-clean"
+Issues = "https://github.com/yunrongy424-oss/codex-clean/issues"
+Documentation = "https://aiytw.com/guide/codex-huanyuan-guanfang-qingli-zhongzhuan"
+"Troubleshooting Guide" = "https://aiytw.com/guide/codex-baocuo-403-denglu-shibai-jiejue"
+"AI Subscription Guides" = "https://aiytw.com/"
+
+[project.scripts]
+codex-clean = "codex_clean.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["codex_clean*"]

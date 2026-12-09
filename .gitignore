@@ -10,3 +10,8 @@ __pycache__/
 desktop/codex_clean.ico
 desktop/codex_clean.icns
 desktop/codex_clean.png
+
+dist-py/
+*.egg-info/
+*.tgz
+

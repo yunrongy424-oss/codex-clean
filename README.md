@@ -24,7 +24,8 @@ Many developers try a third-party API relay ("中转站") or config switcher and
 ## Download Desktop App (No Coding Required) / 下载独立桌面端（免安装、点一下就还原）
 
 - **Windows (`.exe` 单文件版，免装 Node/Python)**: [Download `CodexClean-Windows-x64.exe`](https://github.com/yunrongy424-oss/codex-clean/releases/latest/download/CodexClean-Windows-x64.exe)
-- **macOS Apple Silicon (`.app` 桌面版)**: [Download `CodexClean-macOS-AppleSilicon-arm64.zip`](https://github.com/yunrongy424-oss/codex-clean/releases/latest/download/CodexClean-macOS-AppleSilicon-arm64.zip)
+- **macOS Apple Silicon M1–M4 (`.app` 桌面版)**: [Download `CodexClean-macOS-AppleSilicon-arm64.zip`](https://github.com/yunrongy424-oss/codex-clean/releases/latest/download/CodexClean-macOS-AppleSilicon-arm64.zip)
+- **macOS Intel x64 (`.app` 桌面版)**: [Download `CodexClean-macOS-Intel-x64.zip`](https://github.com/yunrongy424-oss/codex-clean/releases/latest/download/CodexClean-macOS-Intel-x64.zip)
 - **Online Download & Local Config Cleaner Page**: [https://yunrongy424-oss.github.io/codex-clean/](https://yunrongy424-oss.github.io/codex-clean/)
 - **All Releases & Checksums**: [GitHub Releases](https://github.com/yunrongy424-oss/codex-clean/releases)
 
@@ -52,7 +53,15 @@ npx codex-clean --full
 npx codex-clean --undo
 ```
 
-### 5. Zero-Node Double-Click Scripts & Browser-Local Web Cleaner
+### 5. Python CLI (via PyPI — Zero Dependencies, Python 3.9+)
+```bash
+pip install codex-clean
+codex-clean --scan
+codex-clean --reset
+codex-clean --undo
+```
+
+### 6. Zero-Node Double-Click Scripts & Browser-Local Web Cleaner
 - **Windows (No Node.js required)**: run `scripts/Codex一键还原官方-Windows.bat`
 - **macOS (No Node.js required)**: run `scripts/Codex一键还原官方-macOS.command`
 - **Browser-Local `config.toml` Cleaner**: open `web/index.html` locally in any browser (zero upload, 100% client-side)
@@ -89,8 +98,8 @@ After restoring the official configuration, quit and reopen Codex Desktop App (`
 - [Codex Showing DeepSeek / 403 Relay Balance Error? Full Official Restore Guide (`aiytw.com`)](https://aiytw.com/guide/codex-huanyuan-guanfang-qingli-zhongzhuan)
 - [OpenAI Codex 403 / Port 1455 / WSL2 Login Troubleshooting Guide](https://aiytw.com/guide/codex-baocuo-403-denglu-shibai-jiejue)
 - [Fixing Codex "Phone number is required" & Verification Code Issues](https://aiytw.com/guide/codex-shouji-yanzheng-shoubudao-ma)
-- [Official ChatGPT Plus / Pro Self-Service Upgrade Guide (No Password Required)](https://aiytw.com/guide/gpt-daichong-chongzhi-jiaocheng)
-- [Official AI Subscription & Troubleshooting Knowledge Base (`aiytw.com/guide`)](https://aiytw.com/guide)
+- [ChatGPT Plus / Pro / Go Self-Service Guides & Channels (`aiytw.com`)](https://aiytw.com/) · [Egypt 5-Tier CDK (incl. Go)](https://aiytw.com/products/chatgptaiji) · [Half-Price Plus Option](https://aiytw.com/products/chatgpt-plus-c)
+- [Gemini Pro / Ultra 5x & 20x (Antigravity) iOS Channel](https://aiytw.com/products/gemini-ios) · [Complete AI Troubleshooting Knowledge Base (`aiytw.com/guide`)](https://aiytw.com/guide)
 
 ---
 
