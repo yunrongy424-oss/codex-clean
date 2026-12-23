@@ -98,8 +98,9 @@ After restoring the official configuration, quit and reopen Codex Desktop App (`
 - [Codex Showing DeepSeek / 403 Relay Balance Error? Full Official Restore Guide (`aiytw.com`)](https://aiytw.com/guide/codex-huanyuan-guanfang-qingli-zhongzhuan)
 - [OpenAI Codex 403 / Port 1455 / WSL2 Login Troubleshooting Guide](https://aiytw.com/guide/codex-baocuo-403-denglu-shibai-jiejue)
 - [Fixing Codex "Phone number is required" & Verification Code Issues](https://aiytw.com/guide/codex-shouji-yanzheng-shoubudao-ma)
-- [ChatGPT Plus / Pro / Go Self-Service Guides & Channels (`aiytw.com`)](https://aiytw.com/) · [Egypt 5-Tier CDK (incl. Go)](https://aiytw.com/products/chatgptaiji) · [Half-Price Plus Option](https://aiytw.com/products/chatgpt-plus-c)
-- [Gemini Pro / Ultra 5x & 20x (Antigravity) iOS Channel](https://aiytw.com/products/gemini-ios) · [Complete AI Troubleshooting Knowledge Base (`aiytw.com/guide`)](https://aiytw.com/guide)
+- [OpenAI Skydive (Mac/Windows) Setup & 4-Region Alipay Subscription Guide (`2026-12-23`)](https://aiytw.com/guide/openai-skydive-mac-windows-shangshou-yu-zhifubao-dingyue-zhinan)
+- [ChatGPT Native US vs PH / EG / CL 4-Region Comparison & Self-Service Channels (`aiytw.com`)](https://aiytw.com/guide/chatgpt-meiqu-daichong-yu-feiqu-aiqu-zhili-duibi) · [US USD Zone](https://aiytw.com/products/chatgpt-plus-us) · [AYai Codex Rescue v0.2.0 (Windows GUI)](https://github.com/yunrongy424-oss/ayai-codex-rescue)
+- [Gemini Pro / Ultra 5x & 20x (Antigravity) iOS Channel](https://aiytw.com/products/gemini-ios) · [Complete AI Troubleshooting Knowledge Base (47 Guides · `aiytw.com/guide`)](https://aiytw.com/guide)
 
 ---
 
